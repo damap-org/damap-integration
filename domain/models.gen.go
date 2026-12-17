@@ -55,7 +55,9 @@ type ID struct {
 type InternalError = Error
 
 // NotFoundError defines model for NotFoundError.
-type NotFoundError = Error
+type NotFoundError struct {
+	Message string `json:"message"`
+}
 
 // Person defines model for Person.
 type Person struct {

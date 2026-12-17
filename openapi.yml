@@ -466,7 +466,12 @@ components:
     BadRequestError:
       $ref: "#/components/schemas/Error"
     NotFoundError:
-      $ref: "#/components/schemas/Error"
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
     Error:
       type: object
       properties:
