@@ -52,8 +52,17 @@ type handler struct {
 	backend backend.ConfiguredBackend
 }
 
+func isNotFound(err error) bool {
+	var value domain.NotFoundError
+	var pointer *domain.NotFoundError
+	return errors.As(err, &value) || errors.As(err, &pointer)
+}
+
 func (h handler) GetProject(_ context.Context, request api.GetProjectRequestObject) (api.GetProjectResponseObject, error) {
 	project, err := h.backend.GetProject(request.ProjectId)
+	if isNotFound(err) {
+		return api.GetProject404JSONResponse{Message: err.Error()}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +79,7 @@ func (h handler) GetStaffForProject(_ context.Context, request api.GetStaffForPr
 
 func (h handler) GetLeaderForProject(_ context.Context, request api.GetLeaderForProjectRequestObject) (api.GetLeaderForProjectResponseObject, error) {
 	leader, err := h.backend.GetLeaderForProject(request.ProjectId)
-	if errors.As(err, &domain.NotFoundError{}) {
+	if isNotFound(err) {
 		return api.GetLeaderForProject404JSONResponse{Message: err.Error()}, nil
 	}
 	if err != nil {
@@ -105,6 +114,9 @@ func (h handler) GetProjectSupplements(_ context.Context, request api.GetProject
 
 func (h handler) GetPerson(_ context.Context, request api.GetPersonRequestObject) (api.GetPersonResponseObject, error) {
 	person, err := h.backend.GetPerson(request.PersonId)
+	if isNotFound(err) {
+		return api.GetPerson404JSONResponse{Message: err.Error()}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
